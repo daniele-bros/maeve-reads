@@ -60,7 +60,8 @@ const PlaySets = {
 
   build(id) {
     if (id === "reader") return this.buildReader();
-    if (id === "pizza" || id === "sandwich") return this.buildKitchen(id);
+    if (id === "pizza") return this.buildPizza();
+    if (id === "sandwich") return this.buildKitchen(id);
     if (id === "sort") return this.buildSort();
     const items = Deal.rounds(this.pools[id], this.lengthFor(id));
     return items.map((item) => ({
@@ -119,7 +120,7 @@ const PlaySets = {
 
   choiceOrder(step) {
     const options = (step.options || []).concat([step.answer]);
-    if (step.game === "reader") return Deal.place(Deal.unique(options), step.answer);
+    if (step.game === "reader" || step.phase === "feed") return Deal.place(Deal.unique(options), step.answer);
     return Deal.withAnswer(step.answer, step.options || []);
   },
 
@@ -129,6 +130,78 @@ const PlaySets = {
 
   kitchenBank() {
     return ["cat", "hat", "ham", "pin", "pen", "map", "can", "hen", "rat", "cap", "pan", "sip", "tin", "mat", "tap", "nap"];
+  },
+
+  friends() {
+    return [
+      { id: "pat", name: "Pat", animal: "horse" },
+      { id: "sam", name: "Sam", animal: "teddy" },
+      { id: "cap", name: "Cap", animal: "pony" },
+      { id: "ham", name: "Ham", animal: "unicorn" },
+      { id: "rat", name: "Rat", animal: "robot" },
+      { id: "ram", name: "Ram", animal: "bunny" },
+      { id: "kid", name: "Kid", animal: "puppy" },
+      { id: "dad", name: "Dad", animal: "dino" },
+    ];
+  },
+
+  buildPizza() {
+    const steps = [];
+    const add = (phase, speech, extra) => {
+      steps.push(Object.assign({
+        type: "play",
+        game: "pizza",
+        score: true,
+        skill: "pizza",
+        speech,
+        clips: [],
+        phase,
+        accept: [phase],
+      }, extra || {}));
+    };
+    add("dough", "Pat the dough.");
+    add("sauce", "Spread the sauce.");
+    add("cheese", "Add the cheese.");
+    const bank = this.kitchenBank();
+    const rounds = Deal.rounds(bank.map((id) => ({ answer: id })), 9);
+    const soundAt = { 2: 1, 6: 1 };
+    rounds.forEach((item, index) => {
+      if (soundAt[index]) {
+        const first = item.answer.charAt(0);
+        const skip = { c: "k", k: "c" };
+        const foils = "satpinmehdr".split("").filter((letter) => letter !== first && letter !== skip[first]);
+        add("sound", "Tap the sound that starts it.", {
+          answer: first,
+          word: item.answer,
+          picture: item.answer,
+          options: [first].concat(Deal.shuffle(foils).slice(0, 2)),
+        });
+      }
+      const foils = Deal.shuffle(bank.filter((word) => word !== item.answer)).slice(0, 2);
+      add("top", "Read the word. Drag it onto the pizza.", {
+        answer: item.answer,
+        word: item.answer,
+        picture: item.answer,
+        options: [item.answer].concat(foils),
+      });
+    });
+    add("power", "Tap the oven. Grown-ups help with real ovens.");
+    add("heat", "Make it hot.");
+    add("in", "Slide the pizza in.");
+    add("timer", "Tap the timer.");
+    add("out", "Slide the pizza out.");
+    add("slice", "Tap the pizza to slice it.");
+    const pals = this.friends();
+    Deal.rounds(pals.map((friend) => ({ answer: friend.id, friend })), 4).forEach((item) => {
+      add("feed", "Give a slice.", {
+        answer: item.answer,
+        word: item.answer,
+        picture: item.answer,
+        friend: item.friend,
+        options: pals.map((friend) => friend.id),
+      });
+    });
+    return steps;
   },
 
   buildKitchen(game) {
@@ -185,14 +258,18 @@ const PlaySets = {
     this.misses = 0;
     this.cursor = 0;
     this.busy = false;
-    this.made = (this.made || []).slice(0, Game.index);
+    clearTimeout(this.bakeTimer);
+    if (step.game === "pizza") this.syncPizza();
+    else this.made = (this.made || []).slice(0, Game.index);
     const view = this["view_" + step.game];
     const held = Game.shot ? "" : " hold";
+    const theme = step.game === "pizza" ? " pizza-mode" : "";
     const pips = step.game === "reader" ? "" : `<div class="pips">${pipsHTML()}</div>`;
-    main.innerHTML = `<div class="play mini${held}">${pips}${view.call(this, step)}${skipHTML()}</div>`;
+    main.innerHTML = `<div class="play mini${held}${theme}">${pips}${view.call(this, step)}${skipHTML()}</div>`;
     updateMic(step);
     this.combo = step.game === "reader" && step.doneWords ? this.combo || 0 : 0;
-    if (this.reading(step.game)) this.armHint();
+    if (step.game === "pizza" && (step.phase === "top" || step.phase === "feed")) this.armHint();
+    else if (this.reading(step.game) && step.game !== "pizza") this.armHint();
   },
 
   pileHTML(box) {
@@ -201,14 +278,182 @@ const PlaySets = {
     }).join("");
   },
 
+  syncPizza() {
+    const state = { dough: false, sauce: false, cheese: false, toppings: [], baked: false, sliced: false };
+    (Game.steps || []).slice(0, Game.index).forEach((step) => {
+      if (!step || step.game !== "pizza") return;
+      if (step.phase === "dough") state.dough = true;
+      if (step.phase === "sauce") state.sauce = true;
+      if (step.phase === "cheese") state.cheese = true;
+      if (step.phase === "top") state.toppings.push(step.answer);
+      if (step.phase === "out" || step.phase === "slice" || step.phase === "feed") state.baked = true;
+      if (step.phase === "slice" || step.phase === "feed") state.sliced = true;
+    });
+    this.pizza = state;
+  },
+
+  pieSVG(state) {
+    const spots = [[70, 78], [112, 74], [92, 108], [128, 104], [58, 108], [100, 132], [78, 96], [118, 120], [86, 78]];
+    const tops = (state.toppings || []).map((word, index) => {
+      const spot = spots[index % spots.length];
+      return `<g class="top-bit" transform="translate(${spot[0]} ${spot[1]})">${this.toppingArt(word)}</g>`;
+    }).join("");
+    return `<svg class="pie-svg" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="crustG" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#ffe0a3"/><stop offset="1" stop-color="#e08a3c"/></radialGradient>
+        <radialGradient id="sauceG" cx="42%" cy="38%" r="60%"><stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#c83b32"/></radialGradient>
+        <radialGradient id="cheeseG" cx="40%" cy="32%" r="68%"><stop offset="0" stop-color="#fff6c4"/><stop offset="1" stop-color="#f0c14a"/></radialGradient>
+      </defs>
+      <ellipse cx="100" cy="168" rx="70" ry="10" fill="rgba(90,50,20,0.18)"/>
+      <circle cx="100" cy="100" r="90" fill="#f3c98a"/>
+      <circle cx="100" cy="100" r="80" fill="url(#crustG)"/>
+      ${state.sauce ? `<circle class="sauce-layer" cx="100" cy="100" r="68" fill="url(#sauceG)"/>` : ""}
+      ${state.cheese ? `<circle class="cheese-layer" cx="100" cy="100" r="64" fill="url(#cheeseG)"/>` : ""}
+      ${tops}
+      ${state.sliced ? `<path d="M100 36 V164 M36 100 H164 M52 52 L148 148 M148 52 L52 148" stroke="rgba(255,255,255,0.7)" stroke-width="3" fill="none"/>` : ""}
+    </svg>`;
+  },
+
+  toppingArt(word) {
+    const marks = {
+      cat: `<circle cx="0" cy="2" r="9" fill="#f6b34b"/><path d="M-8 -2 L-10 -12 L-2 -6 M8 -2 L10 -12 L2 -6" fill="#e0903a"/>`,
+      hat: `<ellipse cx="0" cy="6" rx="12" ry="3" fill="#3d2b24"/><rect x="-7" y="-8" width="14" height="12" rx="2" fill="#3d2b24"/>`,
+      ham: `<ellipse cx="0" cy="0" rx="11" ry="7" fill="#e07a6a"/><circle cx="-3" cy="0" r="1.4" fill="#f4c7b0"/>`,
+      pin: `<circle cx="0" cy="-2" r="5" fill="#e23b3b"/><path d="M0 3 L0 12" stroke="#c0c6ce" stroke-width="2"/>`,
+      pen: `<rect x="-3" y="-12" width="6" height="20" rx="2" fill="#3d6ea8"/><path d="M-3 8 L0 14 L3 8" fill="#e8c56b"/>`,
+      map: `<rect x="-11" y="-8" width="22" height="16" rx="2" fill="#f4e2b0"/><path d="M-6 -4 L2 2 L8 -6" stroke="#d25b4a" fill="none" stroke-width="2"/>`,
+      can: `<rect x="-7" y="-10" width="14" height="20" rx="3" fill="#d4534a"/><rect x="-7" y="-10" width="14" height="5" fill="#f0d278"/>`,
+      hen: `<circle cx="0" cy="1" r="8" fill="#f2f2f2"/><path d="M6 0 L12 2 L6 5" fill="#f0a030"/>`,
+      rat: `<ellipse cx="0" cy="2" rx="10" ry="6" fill="#8d8f98"/><circle cx="8" cy="-2" r="3.5" fill="#f2a3b0"/>`,
+      cap: `<path d="M-12 4 Q0 -8 12 4" fill="#2f6fad"/><rect x="-4" y="-8" width="8" height="6" rx="1" fill="#2f6fad"/>`,
+      pan: `<ellipse cx="0" cy="0" rx="9" ry="4" fill="#4b5563"/><path d="M8 0 H16" stroke="#4b5563" stroke-width="3"/>`,
+      sip: `<rect x="-6" y="-8" width="12" height="16" rx="2" fill="#7ec8e3"/><path d="M6 -2 H12" stroke="#7ec8e3" stroke-width="2"/>`,
+      tin: `<rect x="-8" y="-6" width="16" height="14" rx="2" fill="#c5ced6"/><rect x="-8" y="-6" width="16" height="4" fill="#e23b3b"/>`,
+      mat: `<rect x="-10" y="-7" width="20" height="14" rx="2" fill="#d98b6a"/>`,
+      tap: `<circle cx="0" cy="0" r="7" fill="#5aa6d6"/><path d="M0 7 V12" stroke="#8d6a45" stroke-width="2"/>`,
+      nap: `<path d="M-10 4 Q0 -8 10 4 Q0 10 -10 4" fill="#6b7fd7"/>`,
+    };
+    return marks[word] || `<circle r="8" fill="#fff" opacity="0.9"/>`;
+  },
+
+  friendSVG(animal) {
+    const ears = {
+      horse: `<ellipse cx="18" cy="28" rx="6" ry="14" fill="#c47a3a"/><ellipse cx="54" cy="28" rx="6" ry="14" fill="#c47a3a"/>`,
+      teddy: `<circle cx="16" cy="22" r="10" fill="#e0a15a"/><circle cx="56" cy="22" r="10" fill="#e0a15a"/>`,
+      pony: `<ellipse cx="18" cy="26" rx="6" ry="12" fill="#f3b6c8"/><ellipse cx="54" cy="26" rx="6" ry="12" fill="#f3b6c8"/>`,
+      unicorn: `<ellipse cx="18" cy="26" rx="6" ry="12" fill="#d7c6f5"/><path d="M36 8 L40 24 L32 24" fill="#ffe08a"/>`,
+      robot: `<rect x="16" y="16" width="40" height="34" rx="8" fill="#7ec8c3"/><circle cx="30" cy="32" r="4" fill="#17343a"/><circle cx="44" cy="32" r="4" fill="#17343a"/>`,
+      bunny: `<ellipse cx="22" cy="16" rx="6" ry="16" fill="#f7e7ea"/><ellipse cx="50" cy="16" rx="6" ry="16" fill="#f7e7ea"/>`,
+      puppy: `<ellipse cx="16" cy="28" rx="8" ry="12" fill="#e7b56a"/><ellipse cx="56" cy="28" rx="8" ry="12" fill="#e7b56a"/>`,
+      dino: `<circle cx="22" cy="20" r="6" fill="#7dbe7a"/><circle cx="34" cy="14" r="5" fill="#7dbe7a"/><circle cx="46" cy="16" r="5" fill="#7dbe7a"/>`,
+    };
+    const body = animal === "robot"
+      ? `<rect x="18" y="28" width="36" height="30" rx="8" fill="#9ad7d2"/>`
+      : `<ellipse cx="36" cy="46" rx="22" ry="18" fill="${animal === "pony" ? "#f7c5d4" : animal === "unicorn" ? "#efe4ff" : animal === "bunny" ? "#fff5f7" : animal === "puppy" ? "#f0c48a" : animal === "dino" ? "#8dcc8a" : animal === "horse" ? "#d8924e" : "#f0b56a"}"/>`;
+    return `<svg class="pal-svg" viewBox="0 0 72 72" aria-hidden="true">${ears[animal] || ""}${body}<circle cx="30" cy="44" r="1.6" fill="#3d2b24"/><circle cx="42" cy="44" r="1.6" fill="#3d2b24"/><path d="M32 50 Q36 54 40 50" stroke="#3d2b24" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  },
+
+  ovenSVG(on) {
+    return `<svg class="oven-svg${on ? " on" : ""}" viewBox="0 0 280 220" aria-hidden="true">
+      <rect x="30" y="24" width="220" height="176" rx="28" fill="#f7efe6"/>
+      <rect x="48" y="44" width="184" height="110" rx="16" fill="${on ? "#ffb35c" : "#243044"}"/>
+      <rect x="70" y="168" width="140" height="14" rx="7" fill="#e7d3bf"/>
+      <circle cx="226" cy="78" r="8" fill="${on ? "#7dce6a" : "#c9b8a6"}"/>
+    </svg>`;
+  },
+
   view_pizza(step) {
+    const phase = step.phase;
+    if (phase === "top") return this.viewPizzaTop(step);
+    if (phase === "sound") return this.viewPizzaSound(step);
+    if (phase === "power" || phase === "heat" || phase === "in" || phase === "timer" || phase === "out") return this.viewPizzaOven(step);
+    if (phase === "slice" || phase === "feed") return this.viewPizzaShare(step);
+    return this.viewPizzaMake(step);
+  },
+
+  viewPizzaMake(step) {
+    const state = Object.assign({}, this.pizza || {});
+    if (step.phase === "sauce") state.sauce = true;
+    if (step.phase === "cheese") state.cheese = true;
+    const tool = step.phase === "dough"
+      ? `<button type="button" class="piece pizza-tool dough-tool" data-act="dough" aria-label="Pat the dough"></button>`
+      : step.phase === "sauce"
+        ? `<button type="button" class="piece pizza-tool sauce-tool" data-act="sauce" aria-label="Spread the sauce"></button>`
+        : `<button type="button" class="piece pizza-tool cheese-tool" data-act="cheese" aria-label="Add the cheese"></button>`;
+    const pie = state.dough || step.phase !== "dough" ? this.pieSVG(state) : `<div class="empty-pan"></div>`;
+    return `<p class="prompt" id="prompt">${esc(step.speech)}</p>
+      <div class="pizza-world ${esc(step.phase)}-step" data-phase="${esc(step.phase)}">
+        <div class="pan">${pie}</div>
+        <div class="pieces">${tool}</div>
+      </div>`;
+  },
+
+  viewPizzaTop(step) {
     const cards = this.choiceOrder(step).map((word) => {
       return `<button type="button" class="piece word-card" data-key="${esc(word)}">${esc(word)}</button>`;
     }).join("");
     return `<p class="prompt" id="prompt">${esc(step.speech)}</p>
-      <div class="word-queue"><span class="queue-word now">${esc(step.answer)}</span><button type="button" id="hint" class="hint" aria-label="Hear the word">🔊</button></div>
-      <div class="maker pizza" data-accept="${esc(step.answer)}"><div class="pile">${this.pileHTML()}</div></div>
-      <div class="pieces">${cards}</div>`;
+      <div class="word-queue"><span class="queue-word now">${esc(step.answer)}</span>${targetButton(PICS[step.picture])}<button type="button" id="hint" class="hint" aria-label="Hear the word">🔊</button></div>
+      <div class="pizza-world" data-phase="top"><div class="pan maker" data-accept="${esc(step.answer)}">${this.pieSVG(this.pizza || {})}</div>
+      <div class="pieces">${cards}</div></div>`;
+  },
+
+  viewPizzaSound(step) {
+    const keys = this.choiceOrder(step);
+    const buttons = keys.map((letter) => {
+      return `<button type="button" class="pizza-tap sound-key" data-act="sound" data-key="${esc(letter)}">${esc(letter)}</button>`;
+    }).join("");
+    return `<p class="prompt" id="prompt">${esc(step.speech)}</p>
+      <div class="word-queue"><span class="queue-word now">${esc(step.word)}</span>${targetButton(PICS[step.picture])}</div>
+      <div class="pizza-world" data-phase="sound"><div class="pan">${this.pieSVG(this.pizza || {})}</div>
+      <div class="pieces">${buttons}</div></div>`;
+  },
+
+  viewPizzaOven(step) {
+    const state = Object.assign({}, this.pizza || {}, { dough: true, sauce: true, cheese: true });
+    const inside = step.phase === "in" || step.phase === "timer";
+    const power = step.phase === "power"
+      ? `<button type="button" class="pizza-tap power" data-act="power" aria-label="Turn the oven on"></button>`
+      : "";
+    const heat = step.phase === "heat"
+      ? `<div class="heat-track"><div class="hot-zone" data-accept="hot"></div><button type="button" class="piece dial-knob" data-act="heat" data-key="hot" aria-label="Drag to hot"></button></div>`
+      : "";
+    const peel = step.phase === "in" || step.phase === "out"
+      ? `<button type="button" class="piece peel" data-act="${esc(step.phase)}" aria-label="Slide the pizza">${this.pieSVG(state)}</button>`
+      : "";
+    const timer = step.phase === "timer"
+      ? `<button type="button" class="pizza-tap timer-btn" data-act="timer" aria-label="Start the timer"><span id="count">▶</span></button>`
+      : "";
+    return `<p class="prompt" id="prompt">${esc(step.speech)}</p>
+      <p class="safe">Grown-ups help with real ovens.</p>
+      <div class="pizza-world oven-scene${inside ? " baking" : ""}" data-phase="${esc(step.phase)}">
+        <div class="oven">${this.ovenSVG(step.phase !== "power")}${inside ? `<div class="oven-pie">${this.pieSVG(state)}</div>` : ""}</div>
+        ${power}${heat}${peel}${timer}
+      </div>`;
+  },
+
+  viewPizzaShare(step) {
+    const state = Object.assign({}, this.pizza || {}, { dough: true, sauce: true, cheese: true, sliced: step.phase === "feed" || (this.pizza && this.pizza.sliced) });
+    if (step.phase === "slice") {
+      return `<p class="prompt" id="prompt">${esc(step.speech)}</p>
+        <div class="pizza-world" data-phase="slice">
+          <button type="button" class="pizza-tap pie-btn" data-act="slice" aria-label="Slice the pizza">${this.pieSVG(state)}</button>
+        </div>`;
+    }
+    const order = this.choiceOrder(step);
+    const byId = {};
+    this.friends().forEach((friend) => { byId[friend.id] = friend; });
+    const pals = order.map((id) => {
+      const friend = byId[id];
+      const on = id === step.answer ? " now" : "";
+      return `<button type="button" class="pizza-tap pal${on}" data-act="feed" data-key="${esc(id)}" aria-label="${esc(friend.name)}">${this.friendSVG(friend.animal)}<span>${esc(friend.name)}</span></button>`;
+    }).join("");
+    return `<p class="prompt" id="prompt">${esc(step.speech)}</p>
+      <div class="word-queue"><span class="queue-word now">${esc(byId[step.answer].name)}</span><button type="button" id="hint" class="hint" aria-label="Hear the word">🔊</button></div>
+      <div class="pizza-world share" data-phase="feed">
+        <button type="button" class="piece slice-bit" data-act="feed" data-key="${esc(step.answer)}" aria-label="A slice">${this.pieSVG(state)}</button>
+        <div class="pals">${pals}</div>
+      </div>`;
   },
 
   view_sandwich(step) {
@@ -386,6 +631,7 @@ const PlaySets = {
     if (!step || Game.lock || !Game.ready || piece.disabled) return;
     const x = event.clientX;
     const y = event.clientY;
+    if (step.game === "pizza" && step.phase !== "top") return this.dropPizza(piece, event, moved);
     if (step.game === "pizza" || step.game === "sandwich" || step.game === "sort") {
       return this.dropKitchen(piece, event, moved);
     }
@@ -434,6 +680,127 @@ const PlaySets = {
         succeed(step, { spoken: false, clean: true });
         return;
       }
+    }
+    this.back(piece);
+  },
+
+  finishPizza(extra) {
+    if (this.busy || !this.step) return;
+    this.busy = true;
+    const said = extra ? AudioBus.speak(extra) : Promise.resolve();
+    Promise.resolve(said).then(() => {
+      if (!this.step) return;
+      succeed(this.step, { spoken: false, clean: this.misses === 0 });
+    });
+  },
+
+  paintLayer(name) {
+    const layer = document.querySelector("." + name);
+    if (layer) layer.classList.add("spread");
+  },
+
+  pizzaTap(button) {
+    const step = this.step;
+    if (!step || step.game !== "pizza" || Game.lock || !Game.ready || this.busy) return;
+    const act = button.dataset.act;
+    if (act === "sound") {
+      if (button.dataset.key === step.answer) {
+        AudioBus.playClip(soundId(step.answer));
+        button.classList.add("popped");
+        this.finishPizza();
+        return;
+      }
+      this.misses += 1;
+      button.classList.add("wiggle");
+      AudioBus.playClip(soundId(step.answer));
+      this.goofy();
+      return;
+    }
+    if (act === "power") {
+      const oven = document.querySelector(".oven-svg");
+      if (oven) oven.classList.add("on");
+      this.finishPizza();
+      return;
+    }
+    if (act === "heat") return this.finishPizza("Hot hot!");
+    if (act === "timer") return this.startBake();
+    if (act === "slice") {
+      const pie = document.querySelector(".pie-svg");
+      if (pie) pie.classList.add("sliced");
+      this.finishPizza();
+      return;
+    }
+    if (act === "feed") {
+      if (button.dataset.key !== step.answer && !button.classList.contains("slice-bit")) {
+        this.misses += 1;
+        button.classList.add("wiggle");
+        this.goofy();
+        return;
+      }
+      const pal = document.querySelector('.pal[data-key="' + step.answer + '"]');
+      if (pal) pal.classList.add("happy");
+      confetti(false);
+      this.finishPizza();
+      return;
+    }
+    if (act === "dough" || act === "sauce" || act === "cheese" || act === "in" || act === "out") {
+      this.finishPizza();
+    }
+  },
+
+  startBake() {
+    if (this.busy) return;
+    this.busy = true;
+    const scene = document.querySelector(".oven-scene");
+    if (scene) scene.classList.add("baking");
+    let left = 3;
+    const tick = () => {
+      const count = document.getElementById("count");
+      if (!count || !this.step || this.step.phase !== "timer") return;
+      if (left < 1) {
+        count.textContent = "";
+        AudioBus.speak("Ding! It is done.");
+        confetti(true);
+        succeed(this.step, { spoken: false, clean: this.misses === 0 });
+        return;
+      }
+      count.textContent = String(left);
+      left -= 1;
+      this.bakeTimer = setTimeout(tick, 650);
+    };
+    tick();
+  },
+
+  dropPizza(piece, event, moved) {
+    const step = this.step;
+    if (!step || this.busy) return;
+    const act = piece.dataset.act || step.phase;
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    const pan = document.querySelector(".pan, .oven, .hot-zone, .pals");
+    const onTarget = under && (under.closest(".pan") || under.closest(".oven") || under.closest(".hot-zone") || under.closest(".pal"));
+    if (step.phase === "feed") {
+      const pal = under && under.closest(".pal");
+      if ((pal && pal.dataset.key === step.answer) || !moved) {
+        if (pal) pal.classList.add("happy");
+        confetti(false);
+        this.finishPizza();
+        return;
+      }
+      if (pal) {
+        this.misses += 1;
+        pal.classList.add("wiggle");
+        this.goofy();
+      }
+      this.back(piece);
+      return;
+    }
+    if (step.phase === "heat" && (onTarget || !moved || (pan && this.near(document.querySelector(".hot-zone"), event.clientX, event.clientY, 90)))) {
+      return this.finishPizza("Hot hot!");
+    }
+    if (!moved || onTarget || (pan && this.near(pan, event.clientX, event.clientY, 140))) {
+      if (step.phase === "sauce" || step.phase === "cheese") this.paintLayer(step.phase === "sauce" ? "sauce-layer" : "cheese-layer");
+      this.finishPizza();
+      return;
     }
     this.back(piece);
   },
@@ -488,7 +855,7 @@ const PlaySets = {
     const board = document.querySelector(".maker, .sort-row");
     if ((this.made || []).length === 6) confetti(false);
     const finish = () => succeed(step, { spoken: false, clean: this.misses === 0 });
-    if (last && board) {
+    if (last && step.game !== "pizza" && board) {
       board.classList.add("bake");
       Promise.resolve(said).then(() => {
         board.classList.add("eaten");
@@ -529,7 +896,9 @@ const PlaySets = {
     const step = this.step;
     if (!step || !this.reading(step.game)) return;
     const word = step.game === "reader" ? step.queue[this.cursor] : step.answer;
-    if (word) AudioBus.playClip("w:" + word);
+    if (!word) return;
+    if (step.phase === "sound") AudioBus.playClip(soundId(word));
+    else AudioBus.playClip("w:" + word);
   },
 
   popReader(button) {

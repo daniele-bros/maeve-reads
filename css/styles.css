@@ -549,7 +549,8 @@ h1 {
 }
 .mini.hold .piece,
 .mini.hold .balloon,
-.mini.hold .bubble { pointer-events: none; }
+.mini.hold .bubble,
+.mini.hold .pizza-tap { pointer-events: none; }
 
 .skip-btn {
   min-width: 96px;
@@ -974,6 +975,43 @@ h1 {
   40% { filter: brightness(1.2) saturate(1.35); transform: scale(1.06) rotate(-2deg); }
   100% { filter: brightness(1.05); }
 }
+
+.pizza-mode { background: linear-gradient(#fff6e8, #f3d7b0 70%, #e7b98a); border-radius: 28px; }
+.pizza-world { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pan, .pie-btn, .slice-bit { background: none; min-width: 180px; min-height: 180px; }
+.pie-svg { width: min(240px, 46vw); height: min(240px, 46vw); filter: drop-shadow(0 10px 0 rgba(120, 60, 20, 0.12)); }
+.empty-pan { width: min(220px, 46vw); height: min(220px, 46vw); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e7d3b4 70%); box-shadow: inset 0 -10px 0 rgba(120, 80, 30, 0.12); }
+.sauce-step .sauce-layer, .cheese-step .cheese-layer { transform-box: fill-box; transform-origin: center; transform: scale(0.2); opacity: 0.35; }
+.sauce-layer.spread, .cheese-layer.spread { transform: scale(1); opacity: 1; transition: transform 0.45s ease, opacity 0.45s ease; }
+.pizza-tool { width: 92px; height: 92px; border-radius: 50%; }
+.dough-tool { background: radial-gradient(circle at 35% 30%, #fff, #f0c27a); }
+.sauce-tool { background: radial-gradient(circle at 35% 30%, #ff8d72, #c83b32); }
+.cheese-tool { background: radial-gradient(circle at 35% 30%, #fff6c4, #f0c14a); }
+.sound-key, .power, .timer-btn, .pal { min-width: 72px; min-height: 72px; }
+.sound-key { width: 92px; height: 92px; border-radius: 24px; background: white; font-size: 42px; box-shadow: 0 6px 0 var(--line); }
+.oven { position: relative; width: min(320px, 70vw); }
+.oven-svg { width: 100%; height: auto; }
+.oven-svg.on .window, .oven-scene.baking .oven-svg { filter: drop-shadow(0 0 12px rgba(255, 170, 60, 0.8)); }
+.oven-pie { position: absolute; left: 22%; top: 24%; width: 46%; }
+.oven-pie .pie-svg { width: 100%; height: auto; }
+.power { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #d0d4dc 40%, #8d93a0); box-shadow: 0 6px 0 #6d7380; }
+.oven-svg.on + .power, .power.on { background: radial-gradient(circle at 35% 30%, #e9ffb8, #7dce6a); }
+.heat-track { position: relative; width: min(360px, 80vw); height: 84px; border-radius: 42px; background: linear-gradient(90deg, #f7e7c4, #ffb35c 70%, #ff7a3c); box-shadow: inset 0 0 0 4px rgba(255,255,255,0.7); }
+.hot-zone { position: absolute; right: 8px; top: 8px; width: 68px; height: 68px; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,255,255,0.85), 0 0 18px #ff7a3c; }
+.dial-knob { position: absolute; left: 8px; top: 6px; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f0c14a); }
+.timer-btn { width: 96px; height: 96px; border-radius: 50%; background: #fff; font-size: 40px; box-shadow: 0 6px 0 var(--line); }
+.oven-scene.baking .oven-svg { animation: glow 0.8s ease-in-out infinite alternate; }
+@keyframes glow { from { filter: brightness(1); } to { filter: brightness(1.15) drop-shadow(0 0 10px #ffb35c); } }
+.safe { margin: 0; font-size: 18px; background: rgba(255,255,255,0.8); border-radius: 999px; padding: 4px 12px; }
+.pals { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 760px; }
+.pal { width: 92px; height: 108px; border-radius: 22px; background: white; box-shadow: 0 5px 0 var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pal span { font-size: 18px; }
+.pal.now { box-shadow: 0 0 0 4px #ffc857, 0 5px 0 var(--line); }
+.pal.happy { animation: yay 0.45s ease; background: #fff4cc; }
+.pal-svg { width: 64px; height: 64px; }
+.slice-bit { width: 120px; height: 120px; border-radius: 24px; background: white; }
+.slice-bit .pie-svg { width: 96px; height: 96px; }
+.top-bit { transform-box: fill-box; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -15,7 +15,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "js/play.js"), "utf8") + "\nthis
 const taught = new Set("satpinckehrmd".split(""));
 const tricky = new Set(["a", "the", "is"]);
 const printSkills = new Set(["words", "words1", "words2", "read", "spell", "stories", "feed", "train", "hop", "fish", "mystery", "reader", "pizza", "sandwich", "sort"]);
-const dragGames = ["feed", "train", "hop", "mystery", "fish", "pizza", "sandwich", "sort"];
+const dragGames = ["feed", "train", "hop", "mystery", "fish", "sandwich", "sort"];
 const quietRead = new Set(["reader", "pizza", "sandwich", "sort"]);
 const errors = [];
 function fail(message) {
@@ -112,6 +112,17 @@ function scan(name, build) {
     catch (error) { fail(name + " build " + error.message); return; }
     if (round === 0) {
       if (dragGames.indexOf(name) !== -1 && (steps.length < 10 || steps.length > 12)) fail(name + " session length " + steps.length);
+      if (name === "pizza") {
+        const tops = steps.filter((step) => step.phase === "top");
+        if (tops.length < 8 || tops.length > 11) fail("pizza toppings " + tops.length);
+        ["dough", "sauce", "cheese", "sound", "power", "heat", "in", "timer", "out", "slice", "feed"].forEach((phase) => {
+          if (!steps.some((step) => step.phase === phase)) fail("pizza missing " + phase);
+        });
+        steps.forEach((step) => {
+          if (step.phase === "sound" && step.word && step.answer !== step.word.charAt(0)) fail("pizza sound is not the first letter of " + step.word);
+          if (step.phase === "feed" && step.options && step.options.indexOf(step.answer) < 0) fail("pizza friend missing " + step.answer);
+        });
+      }
       if ((name === "pop" || name === "bubble") && (steps.length < 8 || steps.length > 10)) fail(name + " session length " + steps.length);
       if (name === "reader") {
         const count = steps.reduce((sum, step) => sum + ((step.queue && step.queue.length) || 0), 0);
@@ -170,7 +181,10 @@ Object.keys(positions).forEach((bucket) => {
   list.forEach((pos) => { counts[pos] += 1; });
   const min = Math.min.apply(null, counts);
   const max = Math.max.apply(null, counts);
-  if (max > list.length * 0.5 || min < list.length * 0.15) {
+  const fair = list.length / n;
+  const minFloor = n <= 3 ? list.length * 0.15 : fair * 0.45;
+  const maxCeil = n <= 3 ? list.length * 0.5 : fair * 1.8;
+  if (max > maxCeil || min < minFloor) {
     fail(bucket + " positions not uniform " + counts.join(",") + " of " + list.length);
   }
 });

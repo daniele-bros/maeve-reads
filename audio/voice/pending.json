@@ -1,0 +1,19 @@
+{
+  "voice": "luna",
+  "note": "New spoken lines for the pizza make, bake, and share game. Record these with the same voice and add them to the clip map.",
+  "lines": [
+    { "text": "Pat the dough.", "filename": "speech/pat-the-dough.mp3" },
+    { "text": "Spread the sauce.", "filename": "speech/spread-the-sauce.mp3" },
+    { "text": "Add the cheese.", "filename": "speech/add-the-cheese.mp3" },
+    { "text": "Tap the sound that starts it.", "filename": "speech/tap-the-sound-that-starts-it.mp3" },
+    { "text": "Tap the oven. Grown-ups help with real ovens.", "filename": "speech/tap-the-oven-grown-ups-help-with-real-ovens.mp3" },
+    { "text": "Make it hot.", "filename": "speech/make-it-hot.mp3" },
+    { "text": "Hot hot!", "filename": "speech/hot-hot.mp3" },
+    { "text": "Slide the pizza in.", "filename": "speech/slide-the-pizza-in.mp3" },
+    { "text": "Tap the timer.", "filename": "speech/tap-the-timer.mp3" },
+    { "text": "Ding! It is done.", "filename": "speech/ding-it-is-done.mp3" },
+    { "text": "Slide the pizza out.", "filename": "speech/slide-the-pizza-out.mp3" },
+    { "text": "Tap the pizza to slice it.", "filename": "speech/tap-the-pizza-to-slice-it.mp3" },
+    { "text": "Give a slice.", "filename": "speech/give-a-slice.mp3" }
+  ]
+}

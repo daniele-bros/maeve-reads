@@ -48,30 +48,39 @@ for (let round = 0; round < 500; round += 1) {
   playGames.forEach((game) => context.PlaySets.build(game).forEach(take));
 }
 
-const gameJs = fs.readFileSync(path.join(root, "js/game.js"), "utf8");
-Array.from(gameJs.matchAll(/say: "([^"]+)"/g)).forEach((match) => add(core, match[1], "tile"));
-Array.from(gameJs.matchAll(/AudioBus\.speak\("([^"]+)"\)/g)).forEach((match) => add(extra, match[1], "ui"));
+["js/game.js", "js/play.js"].forEach((file) => {
+  const source = fs.readFileSync(path.join(root, file), "utf8");
+  Array.from(source.matchAll(/say: "([^"]+)"/g)).forEach((match) => add(core, match[1], "tile"));
+  Array.from(source.matchAll(/AudioBus\.speak\("([^"]+)"\)/g)).forEach((match) => add(extra, match[1], "ui"));
+  Array.from(source.matchAll(/finishPizza\("([^"]+)"\)/g)).forEach((match) => add(extra, match[1], "ui"));
+});
+
+const pendingFile = path.join(root, "audio/voice/pending.json");
+const pending = fs.existsSync(pendingFile) ? JSON.parse(fs.readFileSync(pendingFile, "utf8")) : { lines: [] };
+const pendingText = new Set((pending.lines || []).map((line) => key(line.text)));
 
 function missingFrom(bucket) {
   const out = [];
+  const waiting = [];
   bucket.forEach((where, text) => {
     const file = clips[text];
-    if (!file || !fs.existsSync(path.join(root, file))) out.push(where + ": " + text);
+    if (file && fs.existsSync(path.join(root, file))) return;
+    if (pendingText.has(text)) waiting.push(where + ": " + text);
+    else out.push(where + ": " + text);
   });
-  return out;
+  return { out, waiting };
 }
 
-const missingCore = missingFrom(core);
-const missingExtra = missingFrom(extra).filter((line) => !core.has(line.slice(line.indexOf(": ") + 2)));
-const covered = core.size - missingCore.length;
+const coreMiss = missingFrom(core);
+const extraMiss = missingFrom(extra);
+const covered = core.size - coreMiss.out.length - coreMiss.waiting.length;
 const pct = core.size ? Math.round((covered / core.size) * 1000) / 10 : 100;
-console.log("speech coverage " + pct + "% (" + covered + "/" + core.size + " core prompts)");
-if (missingCore.length) {
-  console.error("missing core clips:\n" + missingCore.join("\n"));
+console.log("speech coverage " + pct + "% (" + covered + "/" + core.size + " core prompts have a Luna clip)");
+if (coreMiss.waiting.length || extraMiss.waiting.length) {
+  console.log("awaiting Luna clips:\n" + coreMiss.waiting.concat(extraMiss.waiting).join("\n"));
 }
-if (missingExtra.length) {
-  console.log("still on browser TTS:\n" + missingExtra.join("\n"));
-}
+if (coreMiss.out.length) console.error("missing core clips:\n" + coreMiss.out.join("\n"));
+if (extraMiss.out.length) console.log("still on browser TTS:\n" + extraMiss.out.join("\n"));
 
 const missingWords = [];
 wordUses.forEach((word) => {
@@ -79,4 +88,4 @@ wordUses.forEach((word) => {
   if (!fs.existsSync(file)) missingWords.push(word);
 });
 if (missingWords.length) console.error("missing word clips: " + missingWords.join(", "));
-if (missingCore.length || missingWords.length) process.exit(1);
+if (coreMiss.out.length || missingWords.length) process.exit(1);

@@ -1081,6 +1081,7 @@ function handleButton(button) {
   if (button.id === "again") return startSkill(Game.skill || Game.node);
   if (button.id === "hint") return PlaySets.sayHint();
   if (button.classList.contains("sort-box")) return PlaySets.tapSort(button);
+  if (button.classList.contains("pizza-tap") || button.classList.contains("pizza-tool")) return PlaySets.pizzaTap(button);
   if (button.id === "close-grown") return closeGrownup();
   if (button.id === "mic-toggle") {
     Progress.data.mic = !Progress.data.mic;
