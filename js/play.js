@@ -134,14 +134,14 @@ const PlaySets = {
 
   friends() {
     return [
-      { id: "pat", name: "Pat", animal: "horse" },
-      { id: "sam", name: "Sam", animal: "teddy" },
-      { id: "cap", name: "Cap", animal: "pony" },
-      { id: "ham", name: "Ham", animal: "unicorn" },
-      { id: "rat", name: "Rat", animal: "robot" },
-      { id: "ram", name: "Ram", animal: "bunny" },
-      { id: "kid", name: "Kid", animal: "puppy" },
-      { id: "dad", name: "Dad", animal: "dino" },
+      { id: "horse", name: "Horse", say: "Feed the horse.", need: true },
+      { id: "teddy", name: "Teddy", say: "Feed the teddy bear.", need: true },
+      { id: "pony", name: "Pony", say: "Feed the pony.", need: true },
+      { id: "unicorn", name: "Unicorn", say: "Feed the unicorn.", need: true },
+      { id: "robot", name: "Robot", say: "Feed the robot.", need: true },
+      { id: "bunny", name: "Bunny", say: "Feed the bunny." },
+      { id: "puppy", name: "Puppy", say: "Feed the puppy." },
+      { id: "dino", name: "Dinosaur", say: "Feed the dinosaur." },
     ];
   },
 
@@ -192,13 +192,17 @@ const PlaySets = {
     add("out", "Slide the pizza out.");
     add("slice", "Tap the pizza to slice it.");
     const pals = this.friends();
-    Deal.rounds(pals.map((friend) => ({ answer: friend.id, friend })), 4).forEach((item) => {
-      add("feed", "Give a slice.", {
-        answer: item.answer,
-        word: item.answer,
-        picture: item.answer,
-        friend: item.friend,
-        options: pals.map((friend) => friend.id),
+    const plates = ["ham", "hat", "cat", "map", "sip"];
+    const lastTop = rounds[rounds.length - 1].answer;
+    if (plates[0] === lastTop) plates.push(plates.shift());
+    pals.filter((friend) => friend.need).forEach((friend, index) => {
+      const plate = plates[index];
+      add("feed", friend.say, {
+        answer: plate,
+        word: plate,
+        picture: plate,
+        friend: friend.id,
+        lineup: pals.map((pal) => pal.id),
       });
     });
     return steps;
@@ -269,7 +273,11 @@ const PlaySets = {
     updateMic(step);
     this.combo = step.game === "reader" && step.doneWords ? this.combo || 0 : 0;
     if (step.game === "pizza" && (step.phase === "top" || step.phase === "feed")) this.armHint();
-    else if (this.reading(step.game) && step.game !== "pizza") this.armHint();
+    else     if (this.reading(step.game) && step.game !== "pizza") this.armHint();
+    if (step.phase === "feed") {
+      const asked = document.querySelector(".pal.now");
+      if (asked && asked.scrollIntoView) asked.scrollIntoView({ inline: "center", block: "nearest" });
+    }
   },
 
   pileHTML(box) {
@@ -336,29 +344,109 @@ const PlaySets = {
     return marks[word] || `<circle r="8" fill="#fff" opacity="0.9"/>`;
   },
 
-  friendSVG(animal) {
-    const ears = {
-      horse: `<ellipse cx="18" cy="28" rx="6" ry="14" fill="#c47a3a"/><ellipse cx="54" cy="28" rx="6" ry="14" fill="#c47a3a"/>`,
-      teddy: `<circle cx="16" cy="22" r="10" fill="#e0a15a"/><circle cx="56" cy="22" r="10" fill="#e0a15a"/>`,
-      pony: `<ellipse cx="18" cy="26" rx="6" ry="12" fill="#f3b6c8"/><ellipse cx="54" cy="26" rx="6" ry="12" fill="#f3b6c8"/>`,
-      unicorn: `<ellipse cx="18" cy="26" rx="6" ry="12" fill="#d7c6f5"/><path d="M36 8 L40 24 L32 24" fill="#ffe08a"/>`,
-      robot: `<rect x="16" y="16" width="40" height="34" rx="8" fill="#7ec8c3"/><circle cx="30" cy="32" r="4" fill="#17343a"/><circle cx="44" cy="32" r="4" fill="#17343a"/>`,
-      bunny: `<ellipse cx="22" cy="16" rx="6" ry="16" fill="#f7e7ea"/><ellipse cx="50" cy="16" rx="6" ry="16" fill="#f7e7ea"/>`,
-      puppy: `<ellipse cx="16" cy="28" rx="8" ry="12" fill="#e7b56a"/><ellipse cx="56" cy="28" rx="8" ry="12" fill="#e7b56a"/>`,
-      dino: `<circle cx="22" cy="20" r="6" fill="#7dbe7a"/><circle cx="34" cy="14" r="5" fill="#7dbe7a"/><circle cx="46" cy="16" r="5" fill="#7dbe7a"/>`,
+  friendSVG(kind) {
+    const gid = "fur-" + kind;
+    const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff"/><circle cx="${x + 1}" cy="${y}" r="3.4" fill="#3d2b24"/><circle cx="${x + 2}" cy="${y - 1.4}" r="1.3" fill="#fff"/>`;
+    const blush = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.4" fill="#f4a6b5" opacity="0.85"/>`;
+    const bodies = {
+      horse: `<path d="M46 150 Q18 150 22 188" stroke="#6b3e22" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <rect x="48" y="150" width="16" height="48" rx="8" fill="#c98445"/><rect x="70" y="154" width="16" height="44" rx="8" fill="#b87338"/>
+        <ellipse cx="86" cy="132" rx="40" ry="30" fill="url(#${gid})"/>
+        <path d="M58 130 H112" stroke="#a86a34" stroke-dasharray="4 3" fill="none"/>
+        <rect x="108" y="150" width="16" height="48" rx="8" fill="#c98445"/><rect x="126" y="154" width="14" height="42" rx="7" fill="#b87338"/>
+        <path d="M112 118 Q138 78 132 52 Q112 78 108 120" fill="#d39252"/>
+        <path d="M128 48 Q150 78 136 112 Q158 86 132 44" fill="#6b3e22"/>
+        <ellipse cx="140" cy="50" rx="24" ry="16" fill="#e2a864"/>
+        <ellipse cx="158" cy="56" rx="12" ry="8" fill="#f3d2a4"/><circle cx="164" cy="56" r="1.6" fill="#7a4e2c"/>
+        <path d="M124 40 L116 18 L136 38" fill="#c47a3a"/>
+        ${eye(136, 46)}${blush(148, 56)}`,
+      teddy: `<circle cx="42" cy="58" r="16" fill="#c4844a"/><circle cx="118" cy="58" r="16" fill="#c4844a"/>
+        <circle cx="42" cy="58" r="8" fill="#e7b98a"/><circle cx="118" cy="58" r="8" fill="#e7b98a"/>
+        <ellipse cx="80" cy="150" rx="36" ry="28" fill="url(#${gid})"/>
+        <ellipse cx="80" cy="156" rx="18" ry="14" fill="#f3d7b4"/>
+        <path d="M62 150 H98" stroke="#a86a34" stroke-dasharray="3 3" fill="none"/>
+        <ellipse cx="48" cy="128" rx="12" ry="18" fill="#d39252"/><ellipse cx="112" cy="128" rx="12" ry="18" fill="#d39252"/>
+        <rect x="62" y="168" width="14" height="22" rx="7" fill="#d39252"/><rect x="84" y="168" width="14" height="22" rx="7" fill="#d39252"/>
+        <circle cx="80" cy="96" r="34" fill="#e7a15c"/>
+        <ellipse cx="80" cy="108" rx="14" ry="10" fill="#f3d7b4"/><circle cx="74" cy="108" r="2" fill="#7a4e2c"/><circle cx="86" cy="108" r="2" fill="#7a4e2c"/>
+        ${eye(68, 90)}${eye(92, 90)}${blush(62, 102)}${blush(98, 102)}
+        <path d="M70 70 L80 58 L90 70 L80 66 Z" fill="#e23b4a"/><path d="M80 58 L92 48 L86 70" fill="#e23b4a"/>`,
+      pony: `<path d="M36 148 Q16 156 24 184" stroke="#f48fb1" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <rect x="46" y="150" width="12" height="36" rx="6" fill="#f7c5d4"/><rect x="64" y="154" width="12" height="32" rx="6" fill="#f3b0c4"/>
+        <ellipse cx="78" cy="140" rx="32" ry="22" fill="url(#${gid})"/>
+        <rect x="96" y="150" width="12" height="36" rx="6" fill="#f7c5d4"/><rect x="110" y="154" width="10" height="30" rx="5" fill="#f3b0c4"/>
+        <path d="M96 128 Q118 100 112 78 Q98 100 94 130" fill="#f7d0dc"/>
+        <path d="M108 76 Q128 96 116 120 Q136 100 110 72" fill="#f48fb1"/>
+        <ellipse cx="118" cy="74" rx="18" ry="12" fill="#fde7ef"/>
+        <path d="M104 66 L98 50 L114 64" fill="#f3b0c4"/>
+        ${eye(114, 70)}${blush(124, 78)}`,
+      unicorn: `<path d="M40 150 Q18 150 24 186" stroke="#c9b6f0" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <rect x="50" y="152" width="14" height="42" rx="7" fill="#f7f1ff"/><rect x="70" y="156" width="14" height="38" rx="7" fill="#e6d9fb"/>
+        <ellipse cx="84" cy="136" rx="36" ry="26" fill="url(#${gid})"/>
+        <rect x="104" y="152" width="14" height="42" rx="7" fill="#f7f1ff"/>
+        <path d="M108 122 Q130 86 124 58 Q108 84 104 124" fill="#fff"/>
+        <path d="M118 56 Q142 80 128 118" stroke="#ff8fb3" stroke-width="6" fill="none"/>
+        <path d="M122 64 Q146 90 132 122" stroke="#ffd36b" stroke-width="5" fill="none"/>
+        <path d="M114 70 Q136 98 124 128" stroke="#8fd4ff" stroke-width="5" fill="none"/>
+        <ellipse cx="132" cy="56" rx="20" ry="14" fill="#fff"/>
+        <path d="M124 40 L132 12 L140 40" fill="#ffe08a"/>
+        <path d="M118 48 L112 30 L130 46" fill="#efe4ff"/>
+        ${eye(128, 52)}${blush(140, 62)}`,
+      robot: `<rect x="58" y="168" width="22" height="16" rx="4" fill="#5f6b76"/><rect x="96" y="168" width="22" height="16" rx="4" fill="#5f6b76"/>
+        <rect x="46" y="86" width="78" height="84" rx="16" fill="url(#${gid})"/>
+        <circle cx="62" cy="104" r="3" fill="#d7dee6"/><circle cx="108" cy="104" r="3" fill="#d7dee6"/>
+        <rect x="62" y="98" width="46" height="36" rx="8" fill="#16323a"/>
+        <circle cx="76" cy="116" r="5" fill="#7dffe1"/><circle cx="96" cy="116" r="5" fill="#7dffe1"/>
+        <path d="M74 128 Q86 136 98 128" stroke="#7dffe1" fill="none" stroke-width="3"/>
+        <rect x="28" y="108" width="18" height="40" rx="8" fill="#8fd0cb"/><rect x="124" y="108" width="18" height="40" rx="8" fill="#8fd0cb"/>
+        <path d="M84 86 V48" stroke="#8fd0cb" stroke-width="6"/><circle cx="84" cy="42" r="8" fill="#ffd36b"/>`,
+      bunny: `<ellipse cx="58" cy="48" rx="12" ry="36" fill="#f7e7ea"/><ellipse cx="102" cy="48" rx="12" ry="36" fill="#f7e7ea"/>
+        <ellipse cx="58" cy="48" rx="6" ry="24" fill="#f4a6b5"/><ellipse cx="102" cy="48" rx="6" ry="24" fill="#f4a6b5"/>
+        <ellipse cx="80" cy="150" rx="34" ry="30" fill="url(#${gid})"/>
+        <circle cx="112" cy="156" r="10" fill="#fff"/>
+        <ellipse cx="52" cy="132" rx="10" ry="16" fill="#fff5f7"/><ellipse cx="108" cy="132" rx="10" ry="16" fill="#fff5f7"/>
+        <circle cx="80" cy="104" r="30" fill="#fff"/>
+        ${eye(70, 100)}${eye(92, 100)}${blush(64, 112)}${blush(98, 112)}
+        <ellipse cx="80" cy="112" rx="5" ry="3" fill="#f4a6b5"/>`,
+      puppy: `<ellipse cx="46" cy="78" rx="14" ry="22" fill="#e7b56a"/><ellipse cx="114" cy="78" rx="14" ry="22" fill="#e7b56a"/>
+        <ellipse cx="80" cy="148" rx="36" ry="28" fill="url(#${gid})"/>
+        <ellipse cx="58" cy="150" rx="10" ry="8" fill="#f7f1e4"/>
+        <rect x="58" y="168" width="16" height="20" rx="8" fill="#e7b56a"/><rect x="88" y="168" width="16" height="20" rx="8" fill="#e7b56a"/>
+        <circle cx="80" cy="104" r="32" fill="#f0c48a"/>
+        <ellipse cx="80" cy="116" rx="12" ry="8" fill="#f7f1e4"/><ellipse cx="80" cy="122" rx="5" ry="3" fill="#e07a8a"/>
+        ${eye(68, 98)}${eye(94, 98)}${blush(60, 110)}${blush(100, 110)}
+        <path d="M118 140 Q140 150 124 168" stroke="#c98445" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+      dino: `<path d="M36 150 Q16 170 40 188" stroke="#5e9a5c" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <rect x="58" y="156" width="16" height="32" rx="8" fill="#7dbe7a"/><rect x="96" y="156" width="16" height="32" rx="8" fill="#7dbe7a"/>
+        <ellipse cx="86" cy="140" rx="38" ry="26" fill="url(#${gid})"/>
+        <circle cx="48" cy="118" r="7" fill="#8dcc8a"/><circle cx="64" cy="104" r="7" fill="#8dcc8a"/><circle cx="82" cy="98" r="7" fill="#8dcc8a"/>
+        <ellipse cx="118" cy="108" rx="28" ry="22" fill="#8dcc8a"/>
+        <rect x="96" y="124" width="8" height="16" rx="4" fill="#6aaa68"/>
+        ${eye(124, 102)}${blush(136, 112)}
+        <path d="M136 108 H152" stroke="#5e9a5c" stroke-width="3"/>`,
     };
-    const body = animal === "robot"
-      ? `<rect x="18" y="28" width="36" height="30" rx="8" fill="#9ad7d2"/>`
-      : `<ellipse cx="36" cy="46" rx="22" ry="18" fill="${animal === "pony" ? "#f7c5d4" : animal === "unicorn" ? "#efe4ff" : animal === "bunny" ? "#fff5f7" : animal === "puppy" ? "#f0c48a" : animal === "dino" ? "#8dcc8a" : animal === "horse" ? "#d8924e" : "#f0b56a"}"/>`;
-    return `<svg class="pal-svg" viewBox="0 0 72 72" aria-hidden="true">${ears[animal] || ""}${body}<circle cx="30" cy="44" r="1.6" fill="#3d2b24"/><circle cx="42" cy="44" r="1.6" fill="#3d2b24"/><path d="M32 50 Q36 54 40 50" stroke="#3d2b24" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    const fur = kind === "pony" ? "#f7c5d4,#f48fb1" : kind === "unicorn" ? "#fff,#e6d9fb" : kind === "robot" ? "#b7e6e2,#6eb8b2" : kind === "bunny" ? "#fff,#f7e7ea" : kind === "puppy" ? "#f6d7a8,#e7b56a" : kind === "dino" ? "#b7e2b4,#6aaa68" : kind === "horse" ? "#f0c48a,#c98445" : "#f0b56a,#d39252";
+    const stops = fur.split(",");
+    return `<svg class="pal-svg" viewBox="0 0 170 210" aria-hidden="true">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${stops[0]}"/><stop offset="1" stop-color="${stops[1]}"/></linearGradient></defs>
+      <ellipse cx="85" cy="198" rx="48" ry="8" fill="rgba(80,50,20,0.18)"/>
+      ${bodies[kind] || bodies.teddy}
+    </svg>`;
   },
 
   ovenSVG(on) {
-    return `<svg class="oven-svg${on ? " on" : ""}" viewBox="0 0 280 220" aria-hidden="true">
-      <rect x="30" y="24" width="220" height="176" rx="28" fill="#f7efe6"/>
-      <rect x="48" y="44" width="184" height="110" rx="16" fill="${on ? "#ffb35c" : "#243044"}"/>
-      <rect x="70" y="168" width="140" height="14" rx="7" fill="#e7d3bf"/>
-      <circle cx="226" cy="78" r="8" fill="${on ? "#7dce6a" : "#c9b8a6"}"/>
+    const glow = on ? "#ffb35c" : "#1c2838";
+    return `<svg class="oven-svg${on ? " on" : ""}" viewBox="0 0 360 280" aria-hidden="true">
+      <defs>
+        <linearGradient id="ovenBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7ee"/><stop offset="1" stop-color="#e7d3bf"/></linearGradient>
+        <radialGradient id="ovenGlow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff1c9"/><stop offset="1" stop-color="${glow}"/></radialGradient>
+      </defs>
+      <rect x="40" y="28" width="280" height="220" rx="36" fill="url(#ovenBody)" stroke="#e0c4a8" stroke-width="4"/>
+      <rect x="64" y="52" width="232" height="140" rx="18" fill="#2a211c"/>
+      <rect x="76" y="64" width="208" height="116" rx="12" fill="${on ? "url(#ovenGlow)" : "#1c2838"}"/>
+      <g class="steam" opacity="${on ? 0.8 : 0}"><circle cx="120" cy="40" r="6" fill="#fff"/><circle cx="180" cy="28" r="8" fill="#fff"/><circle cx="230" cy="42" r="5" fill="#fff"/></g>
+      <rect x="150" y="168" width="70" height="10" rx="5" fill="#c4a484"/>
+      <rect x="78" y="214" width="36" height="12" rx="6" fill="#d7c4ae"/><rect x="246" y="214" width="36" height="12" rx="6" fill="#d7c4ae"/>
     </svg>`;
   },
 
@@ -440,19 +528,21 @@ const PlaySets = {
           <button type="button" class="pizza-tap pie-btn" data-act="slice" aria-label="Slice the pizza">${this.pieSVG(state)}</button>
         </div>`;
     }
-    const order = this.choiceOrder(step);
+    const order = Deal.place((step.lineup || []).slice(), step.friend);
     const byId = {};
     this.friends().forEach((friend) => { byId[friend.id] = friend; });
     const pals = order.map((id) => {
       const friend = byId[id];
-      const on = id === step.answer ? " now" : "";
-      return `<button type="button" class="pizza-tap pal${on}" data-act="feed" data-key="${esc(id)}" aria-label="${esc(friend.name)}">${this.friendSVG(friend.animal)}<span>${esc(friend.name)}</span></button>`;
+      const on = id === step.friend ? " now" : "";
+      return `<button type="button" class="pizza-tap pal${on}" data-act="feed" data-key="${esc(id)}" aria-label="${esc(friend.name)}">${this.friendSVG(id)}<span class="pal-name">${esc(friend.name)}</span></button>`;
     }).join("");
     return `<p class="prompt" id="prompt">${esc(step.speech)}</p>
-      <div class="word-queue"><span class="queue-word now">${esc(byId[step.answer].name)}</span><button type="button" id="hint" class="hint" aria-label="Hear the word">🔊</button></div>
       <div class="pizza-world share" data-phase="feed">
-        <button type="button" class="piece slice-bit" data-act="feed" data-key="${esc(step.answer)}" aria-label="A slice">${this.pieSVG(state)}</button>
-        <div class="pals">${pals}</div>
+        <button type="button" class="piece slice-bit" data-act="feed" data-key="${esc(step.friend)}" aria-label="A slice">
+          ${this.pieSVG(state)}
+          <span class="plate-word">${esc(step.word)}</span>
+        </button>
+        <div class="rug">${pals}</div>
       </div>`;
   },
 
@@ -684,6 +774,22 @@ const PlaySets = {
     this.back(piece);
   },
 
+  cheerFriend() {
+    const step = this.step;
+    const pal = document.querySelector('.pal[data-key="' + step.friend + '"]');
+    if (pal) {
+      pal.classList.add("happy");
+      const hearts = document.createElement("i");
+      hearts.className = "hearts";
+      hearts.textContent = "♥ ♥";
+      pal.appendChild(hearts);
+    }
+    AudioBus.pop();
+    confetti(false);
+    const last = Game.index >= Game.steps.length - 1;
+    this.finishPizza(last ? "Everyone is full. Great job!" : "Yum yum!");
+  },
+
   finishPizza(extra) {
     if (this.busy || !this.step) return;
     this.busy = true;
@@ -731,16 +837,13 @@ const PlaySets = {
       return;
     }
     if (act === "feed") {
-      if (button.dataset.key !== step.answer && !button.classList.contains("slice-bit")) {
+      if (button.dataset.key !== step.friend && !button.classList.contains("slice-bit")) {
         this.misses += 1;
         button.classList.add("wiggle");
         this.goofy();
         return;
       }
-      const pal = document.querySelector('.pal[data-key="' + step.answer + '"]');
-      if (pal) pal.classList.add("happy");
-      confetti(false);
-      this.finishPizza();
+      this.cheerFriend();
       return;
     }
     if (act === "dough" || act === "sauce" || act === "cheese" || act === "in" || act === "out") {
@@ -780,10 +883,8 @@ const PlaySets = {
     const onTarget = under && (under.closest(".pan") || under.closest(".oven") || under.closest(".hot-zone") || under.closest(".pal"));
     if (step.phase === "feed") {
       const pal = under && under.closest(".pal");
-      if ((pal && pal.dataset.key === step.answer) || !moved) {
-        if (pal) pal.classList.add("happy");
-        confetti(false);
-        this.finishPizza();
+      if ((pal && pal.dataset.key === step.friend) || !moved) {
+        this.cheerFriend();
         return;
       }
       if (pal) {

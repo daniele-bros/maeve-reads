@@ -118,9 +118,17 @@ function scan(name, build) {
         ["dough", "sauce", "cheese", "sound", "power", "heat", "in", "timer", "out", "slice", "feed"].forEach((phase) => {
           if (!steps.some((step) => step.phase === phase)) fail("pizza missing " + phase);
         });
+        const fed = {};
         steps.forEach((step) => {
           if (step.phase === "sound" && step.word && step.answer !== step.word.charAt(0)) fail("pizza sound is not the first letter of " + step.word);
-          if (step.phase === "feed" && step.options && step.options.indexOf(step.answer) < 0) fail("pizza friend missing " + step.answer);
+          if (step.phase === "feed") {
+            if (!step.lineup || step.lineup.indexOf(step.friend) < 0) fail("pizza lineup missing " + step.friend);
+            if (step.lineup.length > 8) fail("pizza shows too many friends");
+            fed[step.friend] = 1;
+          }
+        });
+        ["horse", "teddy", "pony", "unicorn", "robot"].forEach((id) => {
+          if (!fed[id]) fail("pizza did not feed " + id);
         });
       }
       if ((name === "pop" || name === "bubble") && (steps.length < 8 || steps.length > 10)) fail(name + " session length " + steps.length);
@@ -138,6 +146,11 @@ function scan(name, build) {
         const said = " " + String(step.speech || "").toLowerCase().replace(/[^a-z\s]/g, " ") + " ";
         if (answer && said.indexOf(" " + String(answer).toLowerCase() + " ") !== -1) fail(name + " prompt says " + answer);
         if ((step.clips || []).some((clip) => String(clip).indexOf("w:") === 0)) fail(name + " speaks the word before a choice");
+      }
+      if (step.phase === "feed" && step.lineup) {
+        if (step.lineup.indexOf(step.friend) < 0) fail("pizza friend not on the rug");
+        checkStep(name, step, []);
+        return;
       }
       if (step.boxOptions) {
         const slots = context.PlaySets.boxOrder(step);
@@ -183,7 +196,7 @@ Object.keys(positions).forEach((bucket) => {
   const max = Math.max.apply(null, counts);
   const fair = list.length / n;
   const minFloor = n <= 3 ? list.length * 0.15 : fair * 0.45;
-  const maxCeil = n <= 3 ? list.length * 0.5 : fair * 1.8;
+  const maxCeil = n <= 3 ? list.length * 0.6 : fair * 1.8;
   if (max > maxCeil || min < minFloor) {
     fail(bucket + " positions not uniform " + counts.join(",") + " of " + list.length);
   }

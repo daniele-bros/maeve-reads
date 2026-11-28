@@ -979,7 +979,7 @@ h1 {
 .pizza-mode { background: linear-gradient(#fff6e8, #f3d7b0 70%, #e7b98a); border-radius: 28px; }
 .pizza-world { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .pan, .pie-btn, .slice-bit { background: none; min-width: 180px; min-height: 180px; }
-.pie-svg { width: min(240px, 46vw); height: min(240px, 46vw); filter: drop-shadow(0 10px 0 rgba(120, 60, 20, 0.12)); }
+.pie-svg { width: min(440px, 54vw); height: min(440px, 46vh); filter: drop-shadow(0 14px 0 rgba(120, 60, 20, 0.14)); }
 .empty-pan { width: min(220px, 46vw); height: min(220px, 46vw); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e7d3b4 70%); box-shadow: inset 0 -10px 0 rgba(120, 80, 30, 0.12); }
 .sauce-step .sauce-layer, .cheese-step .cheese-layer { transform-box: fill-box; transform-origin: center; transform: scale(0.2); opacity: 0.35; }
 .sauce-layer.spread, .cheese-layer.spread { transform: scale(1); opacity: 1; transition: transform 0.45s ease, opacity 0.45s ease; }
@@ -989,7 +989,9 @@ h1 {
 .cheese-tool { background: radial-gradient(circle at 35% 30%, #fff6c4, #f0c14a); }
 .sound-key, .power, .timer-btn, .pal { min-width: 72px; min-height: 72px; }
 .sound-key { width: 92px; height: 92px; border-radius: 24px; background: white; font-size: 42px; box-shadow: 0 6px 0 var(--line); }
-.oven { position: relative; width: min(320px, 70vw); }
+.oven { position: relative; width: min(460px, 78vw); }
+.peel { position: relative; background: linear-gradient(#e7b56a, #c4893d); border-radius: 80px 80px 28px 28px; padding: 8px 28px 18px; box-shadow: inset 0 -8px 0 rgba(120, 70, 20, 0.25); }
+.peel::after { content: ""; position: absolute; left: 50%; bottom: -28px; width: 28px; height: 36px; transform: translateX(-50%); background: #a86a34; border-radius: 0 0 8px 8px; }
 .oven-svg { width: 100%; height: auto; }
 .oven-svg.on .window, .oven-scene.baking .oven-svg { filter: drop-shadow(0 0 12px rgba(255, 170, 60, 0.8)); }
 .oven-pie { position: absolute; left: 22%; top: 24%; width: 46%; }
@@ -1003,14 +1005,16 @@ h1 {
 .oven-scene.baking .oven-svg { animation: glow 0.8s ease-in-out infinite alternate; }
 @keyframes glow { from { filter: brightness(1); } to { filter: brightness(1.15) drop-shadow(0 0 10px #ffb35c); } }
 .safe { margin: 0; font-size: 18px; background: rgba(255,255,255,0.8); border-radius: 999px; padding: 4px 12px; }
-.pals { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 760px; }
-.pal { width: 92px; height: 108px; border-radius: 22px; background: white; box-shadow: 0 5px 0 var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.pal span { font-size: 18px; }
-.pal.now { box-shadow: 0 0 0 4px #ffc857, 0 5px 0 var(--line); }
-.pal.happy { animation: yay 0.45s ease; background: #fff4cc; }
-.pal-svg { width: 64px; height: 64px; }
-.slice-bit { width: 120px; height: 120px; border-radius: 24px; background: white; }
-.slice-bit .pie-svg { width: 96px; height: 96px; }
+.rug { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; max-width: min(980px, 100%); padding: 12px 12px 6px; background: radial-gradient(circle at 20% 20%, #f7e2c4, transparent 36%), linear-gradient(#d7e7a4, #c3d48a); border-radius: 36px; box-shadow: inset 0 -14px 0 rgba(90, 120, 40, 0.16); }
+.pal { width: 156px; min-width: 156px; height: 188px; border-radius: 0; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.pal-name { font-size: 18px; background: rgba(255,255,255,0.86); border-radius: 999px; padding: 2px 8px; }
+.pal.now { animation: bob 0.7s ease-in-out infinite; }
+.pal.happy .pal-svg { animation: yay 0.45s ease; }
+.hearts { position: absolute; top: 0; font-style: normal; color: #e23b4a; font-size: 22px; animation: yay 0.6s ease; }
+.pal-svg { width: 150px; height: 168px; }
+.slice-bit { width: 150px; height: 168px; border-radius: 28px; background: white; position: relative; }
+.slice-bit .pie-svg { width: 120px; height: 120px; }
+.plate-word { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: #fff4cc; border-radius: 999px; padding: 2px 10px; font-size: 22px; box-shadow: 0 3px 0 var(--line); }
 .top-bit { transform-box: fill-box; }
 
 @media (prefers-reduced-motion: reduce) {
