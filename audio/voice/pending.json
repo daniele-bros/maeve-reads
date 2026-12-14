@@ -1,5 +1,17 @@
 {
   "voice": "luna",
-  "note": "These kitchen lines have been recorded and wired into the clip map.",
-  "lines": []
+  "note": "New lines for the letter b. Record these exact texts. The /b/ sound is not a sentence: keep using the short stop in audio/phonemes/b.mp3 (same length as /d/ and /p/). Do not record the letter name bee, and do not add a vowel after the stop. Replace audio/phonemes/b.mp3 only with a cleaner short /b/ if you make one.",
+  "phoneme": {
+    "filename": "phonemes/b.mp3",
+    "note": "Short /b/ only. No trailing uh. Never the name bee."
+  },
+  "lines": [
+    { "text": "Listen. Like bat. Flap your arms like a bat.", "filename": "speech/listen-like-bat-flap-your-arms-like-a-bat.mp3" },
+    { "text": "You know this sound, like bat. Let's play.", "filename": "speech/you-know-this-sound-like-bat-lets-play.mp3" },
+    { "text": "Which picture starts like bat?", "filename": "speech/which-picture-starts-like-bat.mp3" },
+    { "text": "Which picture starts like bat? You can say it, or tap.", "filename": "speech/which-picture-starts-like-bat-you-can-say-it-or-tap.mp3" },
+    { "text": "bin", "filename": "words/bin.mp3", "kind": "word" },
+    { "text": "cab", "filename": "words/cab.mp3", "kind": "word" },
+    { "text": "crab", "filename": "words/crab.mp3", "kind": "word" }
+  ]
 }

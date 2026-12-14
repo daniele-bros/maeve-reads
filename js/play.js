@@ -14,42 +14,54 @@ const PlaySets = {
       { speech: "Pop the balloon with this sound.", clips: ["a"], answer: "a", options: ["a", "e", "i"] },
       { speech: "Pop the balloon with this sound.", clips: ["m"], answer: "m", options: ["m", "n", "s"] },
       { speech: "Pop the balloon with this sound.", clips: ["k"], answer: "c", options: ["c", "t", "p"] },
+      { speech: "Pop the balloon with this sound.", clips: ["b"], answer: "b", options: ["b", "d", "p"] },
     ],
     bubble: [
       { speech: "Catch the bubble with this sound.", clips: ["t"], answer: "t", options: ["t", "p", "d"] },
       { speech: "Catch the bubble with this sound.", clips: ["e"], answer: "e", options: ["e", "a", "i"] },
       { speech: "Catch the bubble with this sound.", clips: ["h"], answer: "h", options: ["h", "n", "r"] },
       { speech: "Catch the bubble with this sound.", clips: ["d"], answer: "d", options: ["d", "t", "p"] },
+      { speech: "Catch the bubble with this sound.", clips: ["b"], answer: "b", options: ["b", "d", "t"] },
     ],
     feed: [
       { speech: "Feed the monster this word.", clips: ["w:cat"], answer: "cat", options: ["cat", "cap", "can"], picture: "cat" },
       { speech: "Feed the monster this word.", clips: ["w:hen"], answer: "hen", options: ["hen", "hat", "pen"], picture: "hen" },
       { speech: "Feed the monster this word.", clips: ["w:sat"], answer: "sat", options: ["sat", "sit", "mat"], picture: "sat" },
       { speech: "Feed the monster this word.", clips: ["w:map"], answer: "map", options: ["map", "mat", "mad"], picture: "map" },
+      { speech: "Feed the monster this word.", clips: ["w:bat"], answer: "bat", options: ["bat", "hat", "bed"], picture: "bat" },
+      { speech: "Feed the monster this word.", clips: ["w:cab"], answer: "cab", options: ["cab", "cat", "can"], picture: "cab" },
     ],
     train: [
       { speech: "Build the word on the train.", clips: ["w:mat"], word: "mat", letters: ["m", "a", "t"], bank: ["m", "s", "a", "p", "t"] },
       { speech: "Build the word on the train.", clips: ["w:hen"], word: "hen", letters: ["h", "e", "n"], bank: ["n", "h", "a", "e", "t"] },
       { speech: "Build the word on the train.", clips: ["w:cap"], word: "cap", letters: ["c", "a", "p"], bank: ["p", "t", "c", "a", "i"] },
       { speech: "Build the word on the train.", clips: ["w:red"], word: "red", letters: ["r", "e", "d"], bank: ["d", "e", "a", "r", "n"] },
+      { speech: "Build the word on the train.", clips: ["w:bat"], word: "bat", letters: ["b", "a", "t"], bank: ["b", "s", "a", "t", "i"] },
+      { speech: "Build the word on the train.", clips: ["w:bed"], word: "bed", letters: ["b", "e", "d"], bank: ["b", "e", "d", "a", "n"] },
     ],
     hop: [
       { speech: "Listen. Now drag the sounds.", word: "sat", letters: ["s", "a", "t"], picture: "sat", clips: ["w:sat"] },
       { speech: "Listen. Now drag the sounds.", word: "pin", letters: ["p", "i", "n"], picture: "pin", clips: ["w:pin"] },
       { speech: "Listen. Now drag the sounds.", word: "hen", letters: ["h", "e", "n"], picture: "hen", clips: ["w:hen"] },
       { speech: "Listen. Now drag the sounds.", word: "map", letters: ["m", "a", "p"], picture: "map", clips: ["w:map"] },
+      { speech: "Listen. Now drag the sounds.", word: "bat", letters: ["b", "a", "t"], picture: "bat", clips: ["w:bat"] },
+      { speech: "Listen. Now drag the sounds.", word: "bin", letters: ["b", "i", "n"], picture: "bin", clips: ["w:bin"] },
     ],
     fish: [
       { speech: "Catch the word that matches.", clips: ["w:rat"], answer: "rat", options: ["rat", "hat", "ran"], picture: "rat" },
       { speech: "Catch the word that matches.", clips: ["w:hit"], answer: "hit", options: ["hit", "hat", "sit"], picture: "hit" },
       { speech: "Catch the word that matches.", clips: ["w:sip"], answer: "sip", options: ["sip", "sit", "sat"], picture: "sip" },
       { speech: "Catch the word that matches.", answer: "dad", options: ["dad", "sad", "mad"], picture: "dad", clips: ["w:dad"] },
+      { speech: "Catch the word that matches.", clips: ["w:cab"], answer: "cab", options: ["cab", "cap", "can"], picture: "cab" },
+      { speech: "Catch the word that matches.", clips: ["w:crab"], answer: "crab", options: ["crab", "cab", "rat"], picture: "crab" },
     ],
     mystery: [
       { speech: "This word matches one picture.", word: "cat", letters: ["c", "a", "t"], answer: "cat", options: ["cat", "cap", "can"], clips: ["w:cat"] },
       { speech: "This word matches one picture.", word: "map", letters: ["m", "a", "p"], answer: "map", options: ["map", "mat", "mad"], clips: ["w:map"] },
       { speech: "This word matches one picture.", word: "hen", letters: ["h", "e", "n"], answer: "hen", options: ["hen", "hat", "pen"], clips: ["w:hen"] },
       { speech: "This word matches one picture.", word: "hat", letters: ["h", "a", "t"], answer: "hat", options: ["hat", "hit", "rat"], clips: ["w:hat"] },
+      { speech: "This word matches one picture.", word: "bat", letters: ["b", "a", "t"], answer: "bat", options: ["bat", "bed", "hat"], clips: ["w:bat"] },
+      { speech: "This word matches one picture.", word: "crab", letters: ["c", "r", "a", "b"], answer: "crab", options: ["crab", "cab", "rat"], clips: ["w:crab"] },
     ],
   },
 
@@ -87,6 +99,7 @@ const PlaySets = {
     const bank = [
       "cat", "hat", "mat", "sat", "pat", "pan", "pin", "map", "cap", "can",
       "hen", "pen", "rat", "ham", "red", "hit", "sip", "sit", "tap", "nap", "mad", "dad", "ran", "tin",
+      "bat", "bed", "bin", "cab", "crab",
     ];
     const words = Deal.rounds(bank.map((id) => ({ answer: id })), 12).map((item) => item.answer);
     const groups = [
@@ -129,7 +142,7 @@ const PlaySets = {
   },
 
   kitchenBank() {
-    return ["cat", "hat", "ham", "pin", "pen", "map", "can", "hen", "rat", "cap", "pan", "sip", "tin", "mat", "tap", "nap"];
+    return ["cat", "hat", "ham", "pin", "pen", "map", "can", "hen", "rat", "cap", "pan", "sip", "tin", "mat", "tap", "nap", "bat", "bed", "bin", "cab", "crab"];
   },
 
   friends() {
@@ -169,7 +182,7 @@ const PlaySets = {
       if (soundAt[index]) {
         const first = item.answer.charAt(0);
         const skip = { c: "k", k: "c" };
-        const foils = "satpinmehdr".split("").filter((letter) => letter !== first && letter !== skip[first]);
+        const foils = "satpinmehdrb".split("").filter((letter) => letter !== first && letter !== skip[first]);
         add("sound", "Tap the sound that starts it.", {
           answer: first,
           word: item.answer,
@@ -340,6 +353,11 @@ const PlaySets = {
       mat: `<rect x="-10" y="-7" width="20" height="14" rx="2" fill="#d98b6a"/>`,
       tap: `<circle cx="0" cy="0" r="7" fill="#5aa6d6"/><path d="M0 7 V12" stroke="#8d6a45" stroke-width="2"/>`,
       nap: `<path d="M-10 4 Q0 -8 10 4 Q0 10 -10 4" fill="#6b7fd7"/>`,
+      bat: `<path d="M0 4 L-12 -6 L-4 2 L0 -8 L4 2 L12 -6 Z" fill="#5c4a6a"/>`,
+      bed: `<rect x="-12" y="-2" width="24" height="10" rx="2" fill="#f4e2c4"/><rect x="-12" y="-8" width="6" height="10" fill="#d7c4a4"/>`,
+      bin: `<path d="M-8 -6 H8 L6 10 H-6 Z" fill="#7f8c99"/>`,
+      cab: `<rect x="-12" y="-2" width="24" height="10" rx="2" fill="#f0c14a"/><rect x="-6" y="-8" width="10" height="6" fill="#8ecaf0"/>`,
+      crab: `<circle r="6" fill="#e05a3c"/><path d="M-6 0 L-12 -6 M6 0 L12 -6 M-4 4 L-8 10 M4 4 L8 10" stroke="#e05a3c" stroke-width="2"/>`,
     };
     return marks[word] || `<circle r="8" fill="#fff" opacity="0.9"/>`;
   },

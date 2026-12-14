@@ -234,7 +234,18 @@ const AudioBus = {
 
   async playClip(id) {
     const word = String(id).indexOf("w:") === 0;
-    await this.playUrl(this.clipUrl(id), word ? 1500 : 600);
+    if (word) {
+      const text = id.slice(2);
+      const mapped = this.clipForSpeech(text);
+      if (mapped) {
+        this.playToken = (this.playToken || 0) + 1;
+        await this.playVoice(mapped, 1500, this.playToken);
+        return;
+      }
+      await this.speak(text);
+      return;
+    }
+    await this.playUrl(this.clipUrl(id), 600);
   },
 
   async playVoice(url, maxMs, token) {

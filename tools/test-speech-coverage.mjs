@@ -27,7 +27,7 @@ function add(bucket, text, where) {
   if (!bucket.has(id)) bucket.set(id, where);
 }
 
-const lessons = ["rhyme", "first", "robot1", "robot2", "s", "a", "t", "p", "i", "n", "c", "k", "e", "h", "r", "m", "d", "ck", "hr", "md", "sat", "words", "words1", "words2", "read", "spell", "stories"];
+const lessons = ["rhyme", "first", "robot1", "robot2", "s", "a", "t", "p", "i", "n", "c", "k", "e", "h", "r", "m", "d", "b", "ck", "hr", "md", "sat", "words", "words1", "words2", "read", "spell", "stories"];
 const playGames = Object.keys(context.PlaySets.pools).concat(["reader", "pizza", "sandwich", "sort"]);
 const wordUses = new Set();
 
@@ -85,7 +85,7 @@ if (extraMiss.out.length) console.log("still on browser TTS:\n" + extraMiss.out.
 const missingWords = [];
 wordUses.forEach((word) => {
   const file = path.join(root, "audio/voice/words", word + ".mp3");
-  if (!fs.existsSync(file)) missingWords.push(word);
+  if (!fs.existsSync(file) && !pendingText.has(word)) missingWords.push(word);
 });
 if (missingWords.length) console.error("missing word clips: " + missingWords.join(", "));
 if (coreMiss.out.length || missingWords.length) process.exit(1);

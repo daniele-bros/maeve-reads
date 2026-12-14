@@ -12,7 +12,12 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(root, "js/data.js"), "utf8") + "\nthis.Session=Session; this.Deal=Deal; this.PICS=PICS; this.SCENE=SCENE;", context, { filename: "data.js" });
 vm.runInContext(fs.readFileSync(path.join(root, "js/play.js"), "utf8") + "\nthis.PlaySets=PlaySets;", context, { filename: "play.js" });
 
-const taught = new Set("satpinckehrmd".split(""));
+const taught = new Set("satpinckehrmdb".split(""));
+const pendingWords = new Set(
+  (JSON.parse(fs.readFileSync(path.join(root, "audio/voice/pending.json"), "utf8")).lines || [])
+    .map((line) => line.text)
+    .filter((text) => text && /^[a-z]+$/.test(text))
+);
 const tricky = new Set(["a", "the", "is"]);
 const printSkills = new Set(["words", "words1", "words2", "read", "spell", "stories", "feed", "train", "hop", "fish", "mystery", "reader", "pizza", "sandwich", "sort"]);
 const dragGames = ["feed", "train", "hop", "mystery", "fish", "sandwich", "sort"];
@@ -30,12 +35,17 @@ function keysOf(step) {
   if (step.choices) return step.choices.map((choice) => choice.key || choice.letter);
   return [];
 }
+function hasAudio(word) {
+  return words.has(word)
+    || pendingWords.has(word)
+    || fs.existsSync(path.join(root, "audio/voice/words", word + ".mp3"));
+}
 function checkWord(game, word) {
   if (!word || context.SCENE[word]) return;
   if (String(word).length < 2) return;
   if (!decodable(word)) fail(game + " untaught letters in " + word);
   if (!context.PICS[word]) fail(game + " no picture for " + word);
-  if (!words.has(word)) fail(game + " no audio for " + word);
+  if (!hasAudio(word)) fail(game + " no audio for " + word);
 }
 function checkStep(game, step, keys) {
   const answer = step.answer || step.word || step.id;
@@ -65,7 +75,7 @@ function checkStep(game, step, keys) {
     });
   }
   (step.clips || []).forEach((clip) => {
-    if (clip.indexOf("w:") === 0 && !words.has(clip.slice(2))) fail(game + " missing clip " + clip);
+    if (clip.indexOf("w:") === 0 && !hasAudio(clip.slice(2))) fail(game + " missing clip " + clip);
   });
   (step.words || []).forEach((word) => {
     const say = String(word.say || word.text || "").toLowerCase();
@@ -100,7 +110,7 @@ function resetDeal() {
   context.Deal.lastKey = "";
 }
 
-const lessons = ["rhyme", "first", "robot1", "robot2", "s", "a", "t", "p", "i", "n", "c", "k", "e", "h", "r", "m", "d", "ck", "hr", "md", "sat", "words", "words1", "words2", "read", "spell", "stories"];
+const lessons = ["rhyme", "first", "robot1", "robot2", "s", "a", "t", "p", "i", "n", "c", "k", "e", "h", "r", "m", "d", "b", "ck", "hr", "md", "sat", "words", "words1", "words2", "read", "spell", "stories"];
 const playGames = Object.keys(context.PlaySets.pools).concat(["reader", "pizza", "sandwich", "sort"]);
 
 function scan(name, build) {

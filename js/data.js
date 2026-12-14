@@ -11,6 +11,7 @@ const PICS = {
   ten: "🔟", net: "🥅", hen: "🐔", ram: "🐏", mat: "🧶", map: "🗺️", mad: "😠",
   dad: "🧔", sad: "😢", ham: "🍖", kid: "🧒", sit: "🪑", bed: "🛏️", red: "🟥",
   sam: "👦", hit: "👊", ran: "🏃",
+  bin: "🗑️", cab: "🚕", crab: "🦀",
 };
 
 const LETTERS = {
@@ -79,9 +80,14 @@ const LETTERS = {
     action: "Beat your hands like a drum.",
     accept: ["d", "dd", "duh", "dog"],
   },
+  b: {
+    emoji: "🦇", keyword: "bat", said: "b", clip: "b",
+    action: "Flap your arms like a bat.",
+    accept: ["b", "bb", "bat"],
+  },
 };
 
-const LETTER_ORDER = ["s", "a", "t", "p", "i", "n", "c", "k", "e", "h", "r", "m", "d"];
+const LETTER_ORDER = ["s", "a", "t", "p", "i", "n", "c", "k", "e", "h", "r", "m", "d", "b"];
 
 const PATH = [
   { id: "rhyme", label: "Rhymes", icon: "👂" },
@@ -325,10 +331,10 @@ function letterFind(target, lesson) {
 
 function pictureFind(letter, lesson) {
   const info = LETTERS[letter];
-  const others = ["s", "a", "t", "p", "i", "n"]
-    .filter((id) => id !== letter)
+  const others = LETTER_ORDER
+    .filter((id) => id !== letter && LETTERS[id].keyword.charAt(0) !== letter)
     .map((id) => LETTERS[id].keyword);
-  const bank = ["moon", "ball", "bus", "cake", "fish", "star"];
+  const bank = ["moon", "cake", "fish", "star"].filter((word) => word.charAt(0) !== letter);
   const foilA = others[spin() % others.length];
   const foilB = bank[spin() % bank.length];
   return {
@@ -375,6 +381,8 @@ const BLEND2 = [
   { id: "red", letters: ["r", "e", "d"], foils: ["dad", "hen"], accept: ["red"] },
   { id: "ran", letters: ["r", "a", "n"], foils: ["rat", "ram"], accept: ["ran", "run"] },
   { id: "pen", letters: ["p", "e", "n"], foils: ["pet", "hen"], accept: ["pen"] },
+  { id: "bat", letters: ["b", "a", "t"], foils: ["hat", "bed"], accept: ["bat"] },
+  { id: "cab", letters: ["c", "a", "b"], foils: ["cat", "can"], accept: ["cab"] },
 ];
 
 const READS = [
@@ -386,6 +394,8 @@ const READS = [
   { id: "hat", letters: ["h", "a", "t"], options: ["hat", "hit", "rat"], accept: ["hat"] },
   { id: "dad", letters: ["d", "a", "d"], options: ["dad", "sad", "mad"], accept: ["dad"] },
   { id: "sad", letters: ["s", "a", "d"], options: ["sad", "dad", "sat"], accept: ["sad"] },
+  { id: "bat", letters: ["b", "a", "t"], options: ["bat", "hat", "bed"], accept: ["bat"] },
+  { id: "bed", letters: ["b", "e", "d"], options: ["bed", "red", "hen"], accept: ["bed"] },
 ];
 
 const SPELLS = [
@@ -394,6 +404,8 @@ const SPELLS = [
   { id: "cap", letters: ["c", "a", "p"], bank: ["c", "a", "p", "t", "i"], accept: ["cap"] },
   { id: "red", letters: ["r", "e", "d"], bank: ["r", "e", "d", "a", "n"], accept: ["red"] },
   { id: "dad", letters: ["d", "a", "d"], bank: ["d", "a", "d", "s", "m"], accept: ["dad"] },
+  { id: "bat", letters: ["b", "a", "t"], bank: ["b", "a", "t", "s", "i"], accept: ["bat"] },
+  { id: "bed", letters: ["b", "e", "d"], bank: ["b", "e", "d", "a", "n"], accept: ["bed"] },
 ];
 
 const SENTENCES = [
@@ -682,7 +694,7 @@ const Session = {
     steps.push(letterFind(ids[1], skill));
     steps.push(pictureFind(ids[0], skill));
     steps.push(letterFind(ids[1], skill));
-    steps.push(letterFind(["s", "a", "t", "p", "i", "n"][spin() % 6], skill));
+    steps.push(letterFind(["s", "a", "t", "p", "i", "n", "b"][spin() % 7], skill));
     return steps;
   },
 
